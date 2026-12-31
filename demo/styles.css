@@ -298,6 +298,28 @@
     transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
   }
 
+  @media (max-width: 370px) {
+    .brand-picker {
+      padding: 7px 6px;
+    }
+
+    .brand-picker-track {
+      gap: 4px;
+    }
+
+    .brand-chip {
+      gap: 3px;
+      min-block-size: 32px;
+      padding: 4px 5px;
+      font-size: 11px;
+    }
+
+    .brand-swatch {
+      inline-size: 6px;
+      block-size: 6px;
+    }
+  }
+
   .brand-chip:hover:not([aria-pressed="true"]) {
     color: var(--text);
     border-color: var(--accent);
