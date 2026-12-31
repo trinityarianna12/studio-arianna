@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Blush Boba &amp; Tea — Interactive Brand App Demo</title>
+  <meta name="description" content="Standalone multi-brand interactive mobile portfolio demo featuring custom ordering, booking, digital loyalty cards, automated chat simulator, and live owner tracking.">
+  <meta name="theme-color" content="#FDF7F8" id="meta-theme-color">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B53861'/%3E%3Cpath d='M16 7l2.6 6.4L25 16l-6.4 2.6L16 25l-2.6-6.4L7 16l6.4-2.6L16 7z' fill='%23FFFFFF'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <script src="brands.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <!-- Centralized screen reader live region (fallback when ariaNotify is unavailable) -->
+  <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Non-intrusive toast container using manual popovers -->
+  <div id="toast-region" class="toast-region" role="region" aria-label="Notifications"></div>
+
+  <div class="stage">
+    <div class="phone-shell" id="app-shell">
+
+      <!-- TOP HORIZONTAL BRAND PICKER BAR -->
+      <nav class="brand-picker" aria-label="Switch demo brand">
+        <div class="brand-picker-track" id="brand-picker-list"></div>
+      </nav>
+
+      <!-- DYNAMIC BRAND HEADER BANNER -->
+      <header class="brand-banner" id="brand-banner">
+        <div class="banner-utility">
+          <button
+            type="button"
+            class="pill-btn"
+            id="switch-brand-pill"
+            aria-haspopup="dialog"
+            aria-controls="brand-sheet-dialog"
+          >
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h11M11 3l4 4-4 4M20 17H9M13 13l-4 4 4 4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Switch Brand</span>
+          </button>
+
+          <button
+            type="button"
+            class="pill-btn pill-btn-subtle"
+            id="reset-demo-btn"
+          >
+            <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 2.64-6.36L3 8M3 3v5h5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Reset Demo</span>
+          </button>
+        </div>
+
+        <div class="brand-hero">
+          <div class="brand-mark" id="brand-mark" aria-hidden="true"></div>
+          <div class="brand-identity">
+            <p class="brand-niche" id="brand-niche"></p>
+            <h1 class="brand-name" id="brand-name">Interactive Brand Demo</h1>
+            <p class="brand-tagline" id="brand-tagline"></p>
+          </div>
+        </div>
+
+        <div class="brand-meta-strip">
+          <span class="meta-chip" id="brand-hours"></span>
+          <span class="meta-chip" id="brand-location"></span>
+        </div>
+      </header>
+
+      <!-- MAIN INTERACTIVE CONTENT -->
+      <main id="main-content" class="app-main" tabindex="-1">
+
+        <!-- TAB 1: SHOP -->
+        <section
+          id="panel-shop"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tab-shop"
+        >
+          <div class="section-head">
+            <h2 class="section-title" id="shop-heading">Menu &amp; Packages</h2>
+            <p class="section-sub" id="shop-subheading"></p>
+          </div>
+
+          <ul class="catalog-list" id="shop-catalog" role="list"></ul>
+
+          <div class="order-dock" id="order-dock">
+            <div class="order-dock-summary">
+              <span class="dock-label" id="cart-item-count">0 items selected</span>
+              <strong class="dock-total" id="cart-total">$0.00</strong>
+            </div>
+            <button type="button" class="primary-btn" id="place-order-btn" disabled>
+              Place Demo Order
+            </button>
+            <p class="dock-footnote" id="shop-fulfillment-note"></p>
+          </div>
+        </section>
+
+        <!-- TAB 2: BOOK -->
+        <section
+          id="panel-book"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tab-book"
+          hidden
+        >
+          <div class="section-head">
+            <h2 class="section-title" id="book-heading">Book an Appointment</h2>
+            <p class="section-sub" id="book-subheading"></p>
+          </div>
+
+          <form id="booking-form" class="card-panel form-stack" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="booking-service" id="booking-service-label">Select Service</label>
+              <select
+                id="booking-service"
+                name="service"
+                class="field-control"
+                required
+                data-error="booking-service-error"
+              ></select>
+              <div id="booking-service-error" class="error-msg">
+                <span class="error-glyph" role="img" aria-label="Error">!</span>
+                <span>Please choose a service option.</span>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="booking-name">Your Name</label>
+              <span id="booking-name-hint" class="field-hint">Used on your automated chat confirmation &amp; owner log</span>
+              <input
+                type="text"
+                id="booking-name"
+                name="customerName"
+                class="field-control"
+                autocomplete="name"
+                required
+                minlength="2"
+                maxlength="60"
+                aria-describedby="booking-name-hint"
+                data-error="booking-name-error"
+              >
+              <div id="booking-name-error" class="error-msg">
+                <span class="error-glyph" role="img" aria-label="Error">!</span>
+                <span>Enter your name (at least 2 characters) to confirm the demo booking.</span>
+              </div>
+            </div>
+
+            <fieldset class="slot-fieldset">
+              <legend class="field-label" id="booking-slot-legend">Select a Time Slot</legend>
+              <div class="slot-grid" id="booking-slots"></div>
+            </fieldset>
+
+            <button type="submit" class="primary-btn" id="confirm-booking-btn">
+              Confirm Demo Booking
+            </button>
+          </form>
+
+          <div class="card-panel sub-panel" id="recent-bookings-wrap" hidden>
+            <div class="sub-panel-head">
+              <h3 class="sub-panel-title">Your Demo Bookings</h3>
+              <span class="count-pill" id="recent-bookings-count">0</span>
+            </div>
+            <ul class="booking-history" id="recent-bookings-list" role="list"></ul>
+          </div>
+        </section>
+
+        <!-- TAB 3: LOYALTY -->
+        <section
+          id="panel-loyalty"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tab-loyalty"
+          hidden
+        >
+          <div class="section-head">
+            <h2 class="section-title">Digital Loyalty Card</h2>
+            <p class="section-sub">Auto-stamps from Shop orders or test a verified visit below.</p>
+          </div>
+
+          <article class="loyalty-card" aria-label="5-stamp loyalty card">
+            <div class="loyalty-card-top">
+              <div>
+                <p class="loyalty-brand-kicker" id="loyalty-brand-name"></p>
+                <h3 class="loyalty-card-title" id="loyalty-card-title"></h3>
+              </div>
+              <span class="loyalty-progress-badge" id="loyalty-progress-badge">0 / 5</span>
+            </div>
+
+            <p class="loyalty-card-sub" id="loyalty-card-subtitle"></p>
+
+            <ol class="stamp-grid" id="loyalty-stamps" aria-label="Loyalty stamps progress"></ol>
+
+            <div class="loyalty-card-foot">
+              <span id="loyalty-status-text"></span>
+              <span class="loyalty-redeemed-meta" id="loyalty-redeemed-count"></span>
+            </div>
+          </article>
+
+          <!-- Reward unlocked panel at 5/5 -->
+          <div class="reward-unlock-card" id="reward-unlock-card" hidden>
+            <div class="reward-unlock-head">
+              <span class="status-tag status-tag-success">Reward Unlocked</span>
+              <h3 class="reward-title" id="reward-title"></h3>
+              <p class="reward-desc" id="reward-description"></p>
+            </div>
+
+            <div class="reward-code-row">
+              <code class="reward-code" id="reward-code"></code>
+              <button type="button" class="secondary-btn compact-btn" id="copy-reward-code-btn">
+                Copy Code
+              </button>
+            </div>
+
+            <button type="button" class="primary-btn" id="redeem-reward-btn">
+              Redeem &amp; Start New Card
+            </button>
+          </div>
+
+          <div class="card-panel loyalty-action-box">
+            <p class="loyalty-action-copy" id="loyalty-action-copy">
+              Orders from the Shop tab automatically stamp this card, or simulate an in-store verified scan:
+            </p>
+            <button type="button" class="secondary-btn full-btn" id="simulate-stamp-btn">
+              Simulate Verified Purchase (+1 Stamp)
+            </button>
+          </div>
+        </section>
+
+        <!-- TAB 4: BOT CHAT SIMULATOR -->
+        <section
+          id="panel-chat"
+          class="tab-panel tab-panel-chat"
+          role="tabpanel"
+          aria-labelledby="tab-chat"
+          hidden
+        >
+          <div class="chat-header-card">
+            <div class="chat-bot-avatar" id="chat-bot-avatar" aria-hidden="true"></div>
+            <div class="chat-bot-meta">
+              <h2 class="chat-bot-name" id="chat-bot-name">Brand Assistant</h2>
+              <p class="chat-bot-role" id="chat-bot-role"></p>
+            </div>
+            <span class="verify-pill" id="chat-verify-pill"></span>
+          </div>
+
+          <div
+            class="chat-feed"
+            id="chat-feed"
+            role="log"
+            aria-label="Automated bot chat messages"
+            aria-live="polite"
+            aria-relevant="additions"
+          ></div>
+
+          <div class="quick-replies" aria-label="Bot quick replies">
+            <p class="quick-replies-label">Interactive Quick Replies</p>
+            <div class="quick-reply-stack">
+              <button type="button" class="quick-reply-btn" data-quick-reply="antispam">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3Z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+                  <path d="m9.5 12 1.8 1.8 3.7-3.8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span>Test Anti-Spam Verification</span>
+              </button>
+              <button type="button" class="quick-reply-btn" data-quick-reply="loyalty">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m12 3.5 2.6 5.3 5.9.8-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.8L12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+                </svg>
+                <span>Check My Loyalty Stamps</span>
+              </button>
+              <button type="button" class="quick-reply-btn" data-quick-reply="faq">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M9.6 9.3a2.6 2.6 0 0 1 4.9 1.1c0 1.8-2.5 2-2.5 3.6M12 17.2h.01" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+                </svg>
+                <span>Hours &amp; Pricing FAQ</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: ADMIN / OWNER FEED -->
+        <section
+          id="panel-admin"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tab-admin"
+          hidden
+        >
+          <div class="admin-banner">
+            <div class="admin-banner-top">
+              <span class="private-tag">
+                <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                </svg>
+                <span>Private Owner Feed</span>
+              </span>
+              <span class="admin-live-meta">Live Demo Sync</span>
+            </div>
+            <h2 class="admin-group-name" id="admin-group-name">Owner Operations</h2>
+            <p class="admin-group-sub" id="admin-group-subtitle"></p>
+          </div>
+
+          <div class="kpi-grid" aria-label="Live brand metrics">
+            <div class="kpi-card">
+              <span class="kpi-label">Orders</span>
+              <strong class="kpi-value" id="kpi-orders">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Sales</span>
+              <strong class="kpi-value" id="kpi-sales">$0.00</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Customers</span>
+              <strong class="kpi-value" id="kpi-customers">0</strong>
+            </div>
+          </div>
+
+          <div class="card-panel">
+            <div class="sub-panel-head">
+              <h3 class="sub-panel-title">Real-Time Activity Feed</h3>
+              <span class="count-pill" id="admin-feed-count">0</span>
+            </div>
+            <ol class="activity-feed" id="admin-feed"></ol>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- BOTTOM 5-TAB NAVIGATION -->
+      <nav class="tab-bar-wrap" aria-label="App sections">
+        <div class="tab-bar" role="tablist" aria-label="Brand demo sections">
+          <button
+            type="button"
+            class="tab-btn"
+            id="tab-shop"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-shop"
+            data-tab="shop"
+          >
+            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 8h12l-1 11.5a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 7 19.5L6 8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+              <path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="tab-label">Shop</span>
+          </button>
+
+          <button
+            type="button"
+            class="tab-btn"
+            id="tab-book"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-book"
+            tabindex="-1"
+            data-tab="book"
+          >
+            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="5" width="16" height="15" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <path d="M8 3v4M16 3v4M4 10h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <span class="tab-label">Book</span>
+          </button>
+
+          <button
+            type="button"
+            class="tab-btn"
+            id="tab-loyalty"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-loyalty"
+            tabindex="-1"
+            data-tab="loyalty"
+          >
+            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 3.5 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8L12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <span class="tab-label">Loyalty</span>
+            <span class="tab-badge tab-badge-subtle" id="loyalty-tab-badge" hidden></span>
+          </button>
+
+          <button
+            type="button"
+            class="tab-btn"
+            id="tab-chat"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-chat"
+            tabindex="-1"
+            data-tab="chat"
+          >
+            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5v7A2.5 2.5 0 0 1 16.5 16H10l-4.2 3.3A.5.5 0 0 1 5 18.9V6.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            </svg>
+            <span class="tab-label">Bot Chat</span>
+            <span class="tab-badge" id="chat-unread-badge" hidden>0</span>
+          </button>
+
+          <button
+            type="button"
+            class="tab-btn"
+            id="tab-admin"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-admin"
+            tabindex="-1"
+            data-tab="admin"
+          >
+            <svg class="tab-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 19h16M7 16V11M12 16V7M17 16v-3" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+            </svg>
+            <span class="tab-label">Admin</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- PORTFOLIO FOOTER CTA -->
+      <footer class="portfolio-footer">
+        <p class="portfolio-cta-text">
+          <span id="portfolio-cta-prompt">Want a custom ordering, booking, or automation system built for your brand?</span>
+          <a
+            id="portfolio-cta-link"
+            class="portfolio-cta-link"
+            href="https://instagram.com/studioarianna_"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Contact me</a>
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <!-- QUICK BRAND SWITCHER & DEEP-LINK SHEET DIALOG -->
+  <dialog id="brand-sheet-dialog" class="brand-sheet" closedby="any" aria-labelledby="brand-sheet-title">
+    <div class="sheet-head">
+      <div>
+        <p class="sheet-kicker">Interactive Portfolio Demo</p>
+        <h2 id="brand-sheet-title" class="sheet-title">Switch Sample Brand</h2>
+      </div>
+      <button type="button" class="icon-close-btn" id="close-brand-sheet-btn" aria-label="Close brand switcher">
+        <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <p class="sheet-sub">
+      Each brand has its own palette, catalog, booking flow, loyalty card, bot simulator, and saved demo state.
+    </p>
+    <div class="sheet-brand-list" id="sheet-brand-list"></div>
+  </dialog>
+</body>
+</html>
